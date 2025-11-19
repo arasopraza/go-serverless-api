@@ -1,4 +1,4 @@
-package config
+package store
 
 import (
 	"context"
@@ -39,8 +39,8 @@ func NewDynamoDBStore(ctx context.Context, tableName string) *DynamoDBStore {
 	}
 }
 
-func (d *DynamoDBStore) All(ctx context.Context, next *string) (types.ProductRange, error) {
-	productRange := types.ProductRange{
+func (d *DynamoDBStore) All(ctx context.Context, next *string) (types.ProductList, error) {
+	productRange := types.ProductList{
 		Products: []types.Product{},
 	}
 

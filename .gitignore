@@ -2,3 +2,4 @@ bootstrap
 env-vars.json
 samconfig.toml
 bin
+.aws-sam

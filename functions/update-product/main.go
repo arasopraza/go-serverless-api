@@ -3,9 +3,9 @@ package main
 import (
 	"context"
 	"os"
-	"serverless-go-demo/config"
 	"serverless-go-demo/domain"
 	"serverless-go-demo/handlers"
+	"serverless-go-demo/store"
 
 	"github.com/aws/aws-lambda-go/lambda"
 )
@@ -16,7 +16,7 @@ func main() {
 		panic("Need TABLE environment variable")
 	}
 
-	dynamodb := config.NewDynamoDBStore(context.TODO(), tableName)
+	dynamodb := store.NewDynamoDBStore(context.TODO(), tableName)
 	domain := domain.NewProductsDomain(dynamodb)
 	handler := handlers.NewAPIGatewayV2Handler(domain)
 	lambda.Start(handler.PutHandler)

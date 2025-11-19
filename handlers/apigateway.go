@@ -50,6 +50,23 @@ func (l *APIGatewayV2Handler) GetHandler(ctx context.Context, event events.APIGa
 	}
 }
 
+func (l *APIGatewayV2Handler) PostHandler(ctx context.Context, event events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
+	if strings.TrimSpace(event.Body) == "" {
+		return errResponse(http.StatusBadRequest, "empty request body"), nil
+	}
+
+	product, err := l.products.CreateProduct(ctx, []byte(event.Body))
+	if err != nil {
+		if errors.Is(err, domain.ErrJsonUnmarshal) {
+			return errResponse(http.StatusBadRequest, err.Error()), nil
+		} else {
+			return errResponse(http.StatusInternalServerError, err.Error()), nil
+		}
+	}
+
+	return response(http.StatusCreated, product), nil
+}
+
 func (l *APIGatewayV2Handler) PutHandler(ctx context.Context, event events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	id, ok := event.PathParameters["id"]
 	if !ok {
@@ -60,16 +77,16 @@ func (l *APIGatewayV2Handler) PutHandler(ctx context.Context, event events.APIGa
 		return errResponse(http.StatusBadRequest, "empty request body"), nil
 	}
 
-	product, err := l.products.PutProduct(ctx, id, []byte(event.Body))
+	product, err := l.products.UpdateProduct(ctx, id, []byte(event.Body))
 	if err != nil {
-		if errors.Is(err, domain.ErrJsonUnmarshal) || errors.Is(err, domain.ErrProductIdMismatch) {
+		if errors.Is(err, domain.ErrJsonUnmarshal) {
 			return errResponse(http.StatusBadRequest, err.Error()), nil
 		} else {
 			return errResponse(http.StatusInternalServerError, err.Error()), nil
 		}
 	}
 
-	return response(http.StatusCreated, product), nil
+	return response(http.StatusOK, product), nil
 }
 
 func (l *APIGatewayV2Handler) DeleteHandler(ctx context.Context, event events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {

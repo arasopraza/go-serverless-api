@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"serverless-go-demo/types"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 var (
@@ -33,7 +35,7 @@ func (d *Products) GetProduct(ctx context.Context, id string) (*types.Product, e
 	return product, nil
 }
 
-func (d *Products) AllProducts(ctx context.Context, next *string) (types.ProductRange, error) {
+func (d *Products) AllProducts(ctx context.Context, next *string) (types.ProductList, error) {
 	if next != nil && strings.TrimSpace(*next) == "" {
 		next = nil
 	}
@@ -46,14 +48,26 @@ func (d *Products) AllProducts(ctx context.Context, next *string) (types.Product
 	return productRange, nil
 }
 
-func (d *Products) PutProduct(ctx context.Context, id string, body []byte) (*types.Product, error) {
+func (d *Products) CreateProduct(ctx context.Context, body []byte) (*types.Product, error) {
 	product := types.Product{}
 	if err := json.Unmarshal(body, &product); err != nil {
 		return nil, fmt.Errorf("%w", ErrJsonUnmarshal)
 	}
 
-	if product.Id != id {
-		return nil, fmt.Errorf("%w", ErrProductIdMismatch)
+	product.Id = uuid.New().String()
+
+	err := d.store.Put(ctx, product)
+	if err != nil {
+		return nil, fmt.Errorf("%w", err)
+	}
+
+	return &product, nil
+}
+
+func (d *Products) UpdateProduct(ctx context.Context, id string, body []byte) (*types.Product, error) {
+	product := types.Product{}
+	if err := json.Unmarshal(body, &product); err != nil {
+		return nil, fmt.Errorf("%w", ErrJsonUnmarshal)
 	}
 
 	err := d.store.Put(ctx, product)
